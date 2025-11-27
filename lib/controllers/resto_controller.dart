@@ -50,12 +50,19 @@ class RestoController extends ChangeNotifier {
 
     try {
       final response = await http.get(
-        Uri.parse('$_baseUrl/$endpoint/?:limit=20'),
+        Uri.parse('$_baseUrl/$endpoint?limit=20'),
       );
 
       if (response.statusCode == 200) {
-        final Map<String, dynamic> jsonResponse = json.decode(response.body);
-        final List results = jsonResponse['results'];
+        final jsonResponse = json.decode(response.body);
+        List results;
+        if (jsonResponse is List) {
+          results = jsonResponse;
+        } else if (jsonResponse is Map && jsonResponse['restaurants'] != null) {
+          results = jsonResponse['restaurants'];
+        } else {
+          throw Exception('Unexpected API response format');
+        }
         _resto = results.map((e) => Resto.fromJson(e)).toList();
         _filteredResto = _resto;
       } else {
